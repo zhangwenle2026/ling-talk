@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="app-version" content="20261213-2111">
+<meta name="theme-color" content="#d63384">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ling Talk">
+<title>Ling Talk · 口语练习</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* ===== Duolingo Visual Language Upgrade ===== */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root{
+  --primary:#d63384;
+  --primary-light:#ff7070;
+  --primary-dark:#d63030;
+  --primary-grad:linear-gradient(135deg,#d63384,#ff8c42);
+  --accent:#ff8c42;
+  --accent2:#a259ff;
+  --bg:#fff5f5;
+  --card-bg:#ffffff;
+  --text:#1a1a2e;
+  --text-muted:#9b9bb4;
+  --border:#ffe0e0;
+  --star:#ffb300;
+  --star-bg:#fff8e1;
+  --done:#22c55e;
+  --done-bg:#f0fdf4;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 4px 20px rgba(255,75,75,0.12);
+  --shadow-hover:0 8px 30px rgba(255,75,75,0.22);
+  --shadow-card:0 2px 12px rgba(0,0,0,0.07);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Nunito',-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ===== HEADER ===== */
+.app-header{
+  background:var(--primary-grad);
+  color:white;
+  padding:16px 18px 0;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 16px rgba(255,75,75,0.35);
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.app-title{
+  font-size:20px;font-weight:900;letter-spacing:0.5px;
+  text-shadow:0 1px 4px rgba(0,0,0,0.15);
+}
+.app-title span{font-weight:400;opacity:0.85;font-size:13px;margin-left:6px}
+.header-actions{display:flex;gap:8px}
+.btn-icon{
+  background:rgba(255,255,255,0.22);
+  border:1.5px solid rgba(255,255,255,0.35);
+  color:white;
+  border-radius:20px;
+  padding:6px 12px;
+  font-size:12px;font-weight:700;
+  cursor:pointer;
+  transition:all 0.2s;
+  backdrop-filter:blur(4px);
+}
+.btn-icon:hover{background:rgba(255,255,255,0.35);transform:translateY(-1px)}
+.btn-icon.active{
+  background:white;
+  color:var(--primary);
+  border-color:white;
+}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab-btn{
+  flex:1;min-width:88px;
+  padding:10px 8px 12px;
+  background:none;border:none;
+  color:rgba(255,255,255,0.65);
+  font-size:12px;font-weight:700;
+  font-family:'Nunito',sans-serif;
+  cursor:pointer;
+  border-bottom:3px solid transparent;
+  transition:all 0.2s;white-space:nowrap;text-align:center;
+  letter-spacing:0.2px;
+}
+.tab-btn.active{color:white;border-bottom-color:white;font-weight:900}
+
+/* ===== SEARCH BAR ===== */
+.search-bar{
+  padding:14px 18px;
+  background:var(--card-bg);
+  border-bottom:1px solid var(--border);
+}
+.search-input{
+  width:100%;padding:11px 18px;
+  border:2px solid var(--border);
+  border-radius:50px;
+  font-size:14px;font-weight:600;
+  font-family:'Nunito',sans-serif;
+  outline:none;background:var(--bg);color:var(--text);
+  transition:all 0.25s;
+}
+.search-input:focus{
+  border-color:var(--primary-light);
+  background:white;
+  box-shadow:0 0 0 4px rgba(255,75,75,0.1);
+}
+
+/* ===== SCENE FILTER ===== */
+.scene-filter{
+  padding:12px 18px;
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  background:var(--card-bg);
+  border-bottom:1px solid var(--border);
+}
+.scene-filter::-webkit-scrollbar{display:none}
+.scene-btn{
+  flex-shrink:0;
+  padding:6px 14px;
+  border-radius:50px;
+  border:2px solid var(--border);
+  background:var(--bg);
+  color:var(--text-muted);
+  font-size:12px;font-weight:700;
+  font-family:'Nunito',sans-serif;
+  cursor:pointer;transition:all 0.2s;white-space:nowrap;
+}
+.scene-btn:hover{border-color:var(--primary-light);color:var(--primary)}
+.scene-btn.active{
+  background:var(--primary);border-color:var(--primary);
+  color:white;font-weight:800;
+  box-shadow:0 3px 10px rgba(255,75,75,0.3);
+  transform:translateY(-1px);
+}
+
+/* ===== DASHBOARD ===== */
+.dashboard{
+  padding:14px 18px;
+  background:var(--card-bg);
+  border-bottom:1px solid var(--border);
+  display:flex;gap:14px;align-items:center;
+}
+.dash-stat{display:flex;flex-direction:column;align-items:center;flex:1}
+.dash-num{
+  font-size:24px;font-weight:900;color:var(--primary);
+  line-height:1;
+}
+.dash-label{font-size:10px;font-weight:700;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+.dash-bar{flex:2;height:12px;background:var(--border);border-radius:6px;overflow:hidden}
+.dash-bar-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--primary),var(--accent));
+  border-radius:6px;transition:width 0.5s cubic-bezier(.22,.68,0,1.2);
+}
+
+/* ===== CARDS ===== */
+.cards-container{padding:14px 18px 90px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+.card-wrap{min-width:0;overflow:hidden;box-sizing:border-box}
+
+.flip-card{width:100%;aspect-ratio:1.15/1;perspective:1000px;cursor:pointer}
+.flip-inner{
+  width:100%;height:100%;position:relative;
+  transform-style:preserve-3d;
+  transition:transform 0.45s cubic-bezier(.22,.68,0,1.2);
+}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+
+.flip-front,.flip-back{
+  position:absolute;inset:0;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:var(--radius);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px;
+}
+.flip-front{
+  background:var(--card-bg);
+  border:2px solid var(--border);
+  box-shadow:var(--shadow-card);
+  transition:box-shadow 0.25s,transform 0.25s,border-color 0.25s;
+}
+.flip-front:hover{
+  box-shadow:var(--shadow-hover);
+  transform:translateY(-3px);
+  border-color:var(--primary-light);
+}
+.flip-back{
+  background:var(--primary-grad);
+  color:white;
+  transform:rotateY(180deg);
+  box-shadow:var(--shadow);
+}
+
+.card-cn{
+  font-size:13px;font-weight:700;
+  text-align:center;color:var(--text);line-height:1.45;
+}
+.card-scene-tag{
+  font-size:10px;font-weight:700;
+  color:var(--primary);margin-top:7px;
+  background:rgba(255,75,75,0.08);
+  padding:3px 9px;border-radius:20px;
+  border:1px solid rgba(255,75,75,0.15);
+}
+.card-en{
+  font-size:12px;font-weight:700;
+  text-align:center;line-height:1.55;word-break:break-word;
+}
+.card-hint{font-size:10px;opacity:0.8;margin-top:5px;text-align:center;font-style:italic}
+
+.card-actions{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
+.card-action-btn{
+  width:26px;height:26px;border:none;border-radius:50%;
+  cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+  background:rgba(255,255,255,0.9);
+  opacity:0.55;
+  box-shadow:0 1px 4px rgba(0,0,0,0.1);
+}
+.card-action-btn:hover{opacity:1;transform:scale(1.2)}
+.card-action-btn.tagged-star{
+  background:var(--star-bg);color:var(--star);
+  border:1.5px solid var(--star);opacity:1;
+}
+.card-action-btn.tagged-done{
+  background:var(--done-bg);color:var(--done);
+  border:1.5px solid var(--done);opacity:1;
+}
+.flip-back .card-action-btn{background:rgba(255,255,255,0.25);color:white}
+.flip-back .card-action-btn.tagged-star{background:var(--star);color:white;border:none}
+.flip-back .card-action-btn.tagged-done{background:var(--done);color:white;border:none}
+
+.speak-btn-front{
+  position:absolute;bottom:8px;right:8px;
+  width:28px;height:28px;border:none;border-radius:50%;
+  background:rgba(255,75,75,0.1);
+  color:var(--primary);font-size:14px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;z-index:2;
+}
+.speak-btn-front:hover{
+  background:var(--primary);color:white;
+  transform:scale(1.15);
+  box-shadow:0 3px 10px rgba(255,75,75,0.35);
+}
+.flip-back .speak-btn-front{background:rgba(255,255,255,0.2);color:white}
+.flip-back .speak-btn-front:hover{background:rgba(255,255,255,0.4)}
+
+/* ===== LISTEN MODE ===== */
+body.listen-mode .flip-front .card-cn{filter:blur(4px);user-select:none}
+body.listen-mode .flip-back .card-en{filter:blur(4px);user-select:none}
+body.listen-mode .flip-card.flipped .card-en{filter:none}
+
+/* ===== TAB PANELS ===== */
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:70px 20px;color:var(--text-muted)}
+.empty-state .empty-icon{font-size:50px;margin-bottom:14px;display:block}
+.empty-state p{font-size:15px;font-weight:600}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:90px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:linear-gradient(135deg,#1a1a2e,#2d2d50);
+  color:white;padding:11px 22px;
+  border-radius:50px;font-size:13px;font-weight:700;
+  opacity:0;transition:all 0.3s cubic-bezier(.22,.68,0,1.2);
+  z-index:999;pointer-events:none;white-space:nowrap;
+  box-shadow:0 6px 20px rgba(0,0,0,0.25);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== ANIMATIONS ===== */
+@keyframes pulse-speak{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.speaking{animation:pulse-speak 0.55s infinite}
+
+@keyframes card-pop{
+  0%{transform:scale(0.92);opacity:0}
+  70%{transform:scale(1.03)}
+  100%{transform:scale(1);opacity:1}
+}
+.card-pop{animation:card-pop 0.3s ease forwards}
+
+/* ===== DONE STATE INDICATOR ===== */
+.card-wrap.is-done .flip-front{
+  border-color:var(--done);
+  background:var(--done-bg);
+}
+.card-wrap.is-star .flip-front{
+  border-color:var(--star);
+  background:var(--star-bg);
+}
+
+/* ===== RESPONSIVE ===== */
+@media(min-width:600px){
+  .cards-grid{grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}
+  .app-title{font-size:22px}
+}
+@media(min-width:900px){
+  .cards-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-top">
+    <div class="app-title">🌸 Ling Talk <span> · 玲玲专属</span></div>
+    <div class="header-actions">
+      <button class="btn-icon" id="btnListen" onclick="toggleListenMode()">👂 听力</button>
+      <button class="btn-icon" id="btnStarOnly" onclick="toggleStarFilter()">⭐ 重要</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">🌸 日常家庭</button>
+    <button class="tab-btn" onclick="switchTab(1)">🛍️ 出门在外</button>
+    <button class="tab-btn" onclick="switchTab(2)">💼 职场英语</button>
+  </div>
+</div>
+
+<div class="tab-panel active" id="panel-0">
+  <div class="search-bar"><input type="search" class="search-input" id="search-0" placeholder="🔍 搜索日常家庭..." oninput="filterCards(0)"></div>
+  <div class="scene-filter" id="scene-filter-0"></div>
+  <div class="dashboard">
+    <div class="dash-stat"><div class="dash-num" id="dash-total-0">0</div><div class="dash-label">总计</div></div>
+    <div class="dash-stat"><div class="dash-num" id="dash-done-0" style="color:var(--done)">0</div><div class="dash-label">已掌握</div></div>
+    <div class="dash-stat"><div class="dash-num" id="dash-star-0" style="color:var(--star)">0</div><div class="dash-label">重要</div></div>
+    <div class="dash-bar"><div class="dash-bar-fill" id="dash-bar-0" style="width:0%"></div></div>
+  </div>
+  <div class="cards-container"><div class="cards-grid" id="grid-0"></div><div class="empty-state" id="empty-0" style="display:none"><div class="empty-icon">🔍</div><p>没有找到匹配的内容</p></div></div>
+</div>
+
+<div class="tab-panel" id="panel-1">
+  <div class="search-bar"><input type="search" class="search-input" id="search-1" placeholder="🔍 搜索出门在外..." oninput="filterCards(1)"></div>
+  <div class="scene-filter" id="scene-filter-1"></div>
+  <div class="dashboard">
+    <div class="dash-stat"><div class="dash-num" id="dash-total-1">0</div><div class="dash-label">总计</div></div>
+    <div class="dash-stat"><div class="dash-num" id="dash-done-1" style="color:var(--done)">0</div><div class="dash-label">已掌握</div></div>
+    <div class="dash-stat"><div class="dash-num" id="dash-star-1" style="color:var(--star)">0</div><div class="dash-label">重要</div></div>
+    <div class="dash-bar"><div class="dash-bar-fill" id="dash-bar-1" style="width:0%"></div></div>
+  </div>
+  <div class="cards-container"><div class="cards-grid" id="grid-1"></div><div class="empty-state" id="empty-1" style="display:none"><div class="empty-icon">🔍</div><p>没有找到匹配的内容</p></div></div>
+</div>
+
+<div class="tab-panel" id="panel-2">
+  <div class="search-bar"><input type="search" class="search-input" id="search-2" placeholder="🔍 搜索职场英语..." oninput="filterCards(2)"></div>
+  <div class="scene-filter" id="scene-filter-2"></div>
+  <div class="dashboard">
+    <div class="dash-stat"><div class="dash-num" id="dash-total-2">0</div><div class="dash-label">总计</div></div>
+    <div class="dash-stat"><div class="dash-num" id="dash-done-2" style="color:var(--done)">0</div><div class="dash-label">已掌握</div></div>
+    <div class="dash-stat"><div class="dash-num" id="dash-star-2" style="color:var(--star)">0</div><div class="dash-label">重要</div></div>
+    <div class="dash-bar"><div class="dash-bar-fill" id="dash-bar-2" style="width:0%"></div></div>
+  </div>
+  <div class="cards-container"><div class="cards-grid" id="grid-2"></div><div class="empty-state" id="empty-2" style="display:none"><div class="empty-icon">🔍</div><p>没有找到匹配的内容</p></div></div>
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// SPEECH ENGINE v3.2
+// ============================================================
+// SPEECH ENGINE v3.2 — full-text utterance with boundary tracking
+// Natural: entire text in one speak() call
+// Seek: cancel + re-speak from target word onward
+// Pause: cancel + remember word position, resume from there
+// ============================================================
+(function(){
+var SE = window.SpeechEngine = {
+  rate: 1.0,
+  loop: false,
+
+  _words: [],
+  _cid: null,
+  _wordIdx: 0,       // current word index (tracked via boundary/timer)
+  _playing: false,
+  _paused: false,
+  _pausedAtIdx: 0,
+  _utt: null,
+  _timerHandle: null,
+
+  speak: function(containerId, startWordIdx) {
+    SE.stop();
+    if (!window.speechSynthesis) return;
+    var el = document.getElementById(containerId + '-text');
+    if (!el) return;
+    var fullText = (el.dataset.fulltext || el.textContent).trim();
+    SE._words = fullText.split(/\s+/);
+    SE._cid = containerId;
+    SE._playing = true;
+    SE._paused = false;
+    startWordIdx = startWordIdx || 0;
+    SE._wordIdx = startWordIdx;
+
+    SE._updateBtn(containerId, true);
+    SE._updateRateBtns(containerId);
+    SE._speakFrom(startWordIdx);
+  },
+
+  _speakFrom: function(fromIdx) {
+    if (!SE._playing) return;
+    window.speechSynthesis.cancel();
+    if (SE._timerHandle) { clearInterval(SE._timerHandle); SE._timerHandle = null; }
+
+    var textToSpeak = SE._words.slice(fromIdx).join(' ');
+    if (!textToSpeak) {
+      SE._onFinish();
+      return;
+    }
+
+    var utt = new SpeechSynthesisUtterance(textToSpeak);
+    utt.lang = 'en-US';
+    utt.rate = SE.rate;
+    SE._utt = utt;
+    SE._wordIdx = fromIdx;
+
+    // Use boundary event for accurate word tracking
+    var wordsInSegment = SE._words.length - fromIdx;
+    var boundarySupported = false;
+
+    utt.onboundary = function(e) {
+      if (e.name === 'word' && SE._playing && !SE._paused) {
+        boundarySupported = true;
+        // charIndex is relative to textToSpeak
+        // Count words by splitting up to charIndex
+        var spoken = textToSpeak.substring(0, e.charIndex);
+        var wordCount = spoken ? spoken.trim().split(/\s+/).length : 0;
+        SE._wordIdx = fromIdx + wordCount;
+        SE._highlightWord(SE._wordIdx);
+        SE._updateProgress(SE._wordIdx / SE._words.length);
+      }
+    };
+
+    // Fallback timer-based tracking if boundary not supported
+    utt.onstart = function() {
+      if (!boundarySupported) {
+        var estMs = (wordsInSegment / 150) * 60000 / SE.rate;
+        var msPerWord = estMs / wordsInSegment;
+        var startTime = Date.now();
+        SE._timerHandle = setInterval(function() {
+          if (!SE._playing || SE._paused || boundarySupported) {
+            clearInterval(SE._timerHandle); SE._timerHandle = null;
+            return;
+          }
+          var elapsed = Date.now() - startTime;
+          var wi = Math.min(fromIdx + Math.floor(elapsed / msPerWord), SE._words.length - 1);
+          if (wi !== SE._wordIdx) {
+            SE._wordIdx = wi;
+            SE._highlightWord(wi);
+            SE._updateProgress(wi / SE._words.length);
+          }
+        }, 100);
+      }
+    };
+
+    utt.onend = function() {
+      if (SE._timerHandle) { clearInterval(SE._timerHandle); SE._timerHandle = null; }
+      if (!SE._playing || SE._paused) return;
+      SE._onFinish();
+    };
+
+    utt.onerror = function(e) {
+      if (SE._timerHandle) { clearInterval(SE._timerHandle); SE._timerHandle = null; }
+      if (e.error === 'canceled' || e.error === 'interrupted') return;
+      if (!SE._playing || SE._paused) return;
+      SE._onFinish();
+    };
+
+    window.speechSynthesis.speak(utt);
+  },
+
+  _onFinish: function() {
+    if (SE.loop && SE._cid) {
+      SE._wordIdx = 0;
+      SE._updateProgress(0);
+      SE._clearHighlight();
+      setTimeout(function() {
+        if (SE._playing && !SE._paused) SE._speakFrom(0);
+      }, 400);
+    } else {
+      SE._playing = false;
+      SE._updateBtn(SE._cid, false);
+      SE._updateProgress(1);
+      SE._clearHighlight();
+      SE._utt = null;
+    }
+  },
+
+  pause: function() {
+    if (!SE._playing || SE._paused) return;
+    SE._paused = true;
+    SE._pausedAtIdx = SE._wordIdx;
+    window.speechSynthesis.cancel();
+    if (SE._timerHandle) { clearInterval(SE._timerHandle); SE._timerHandle = null; }
+    SE._updatePauseBtn();
+  },
+
+  resume: function() {
+    if (!SE._playing || !SE._paused) return;
+    SE._paused = false;
+    SE._updatePauseBtn();
+    SE._speakFrom(SE._pausedAtIdx);
+  },
+
+  togglePause: function() {
+    if (SE._paused) SE.resume(); else SE.pause();
+  },
+
+  stop: function() {
+    SE._playing = false;
+    SE._paused = false;
+    window.speechSynthesis.cancel();
+    if (SE._timerHandle) { clearInterval(SE._timerHandle); SE._timerHandle = null; }
+    if (SE._cid) {
+      SE._updateBtn(SE._cid, false);
+      SE._updateProgress(0);
+      SE._clearHighlight();
+    }
+    SE._cid = null;
+    SE._wordIdx = 0;
+    SE._words = [];
+    SE._utt = null;
+  },
+
+  seekTo: function(pct, containerId) {
+    var el = document.getElementById(containerId + '-text');
+    if (!el) return;
+    var allWords = (el.dataset.fulltext || el.textContent).trim().split(/\s+/);
+    var targetIdx = Math.max(0, Math.min(Math.floor(pct * allWords.length), allWords.length - 1));
+
+    if (SE._playing && SE._cid === containerId) {
+      window.speechSynthesis.cancel();
+      if (SE._timerHandle) { clearInterval(SE._timerHandle); SE._timerHandle = null; }
+      SE._paused = false;
+      SE._wordIdx = targetIdx;
+      SE._speakFrom(targetIdx);
+    } else {
+      SE.speak(containerId, targetIdx);
+    }
+  },
+
+  toggleLoop: function(containerId) {
+    SE.loop = !SE.loop;
+    document.querySelectorAll('.se-loop-btn').forEach(function(btn) {
+      btn.classList.toggle('se-loop-active', SE.loop && btn.id === containerId + '-loop-btn');
+    });
+    if (SE.loop && (!SE._playing || SE._cid !== containerId)) {
+      SE.stop();
+      SE.speak(containerId, 0);
+    }
+  },
+
+  setRate: function(r, containerId) {
+    SE.rate = r;
+    SE._updateRateBtns(containerId);
+    if (SE._playing && SE._cid === containerId && !SE._paused) {
+      // Restart from current word with new rate
+      var curIdx = SE._wordIdx;
+      window.speechSynthesis.cancel();
+      if (SE._timerHandle) { clearInterval(SE._timerHandle); SE._timerHandle = null; }
+      SE._speakFrom(curIdx);
+    }
+  },
+
+  _togglePlay: function(containerId) {
+    if (SE._playing && SE._cid === containerId) {
+      SE.loop = false;
+      document.querySelectorAll('.se-loop-btn').forEach(function(b){ b.classList.remove('se-loop-active'); });
+      SE.stop();
+    } else {
+      SE.stop();
+      SE.speak(containerId, 0);
+    }
+  },
+
+  // ---- UI ----
+  _highlightWord: function(idx) {
+    if (!SE._cid) return;
+    var container = document.getElementById(SE._cid + '-text');
+    if (!container) return;
+    container.querySelectorAll('.se-word').forEach(function(s, i) {
+      s.classList.toggle('se-word-active', i === idx);
+    });
+  },
+
+  _clearHighlight: function() {
+    if (!SE._cid) return;
+    var container = document.getElementById(SE._cid + '-text');
+    if (!container) return;
+    container.querySelectorAll('.se-word').forEach(function(s){ s.classList.remove('se-word-active'); });
+  },
+
+  _updateProgress: function(pct) {
+    if (!SE._cid) return;
+    var fill = document.getElementById(SE._cid + '-prog-fill');
+    var thumb = document.getElementById(SE._cid + '-prog-thumb');
+    var pct100 = Math.round(Math.min(1, Math.max(0, pct)) * 100);
+    if (fill) fill.style.width = pct100 + '%';
+    if (thumb) thumb.style.left = pct100 + '%';
+  },
+
+  _updateBtn: function(cid, playing) {
+    var btn = document.getElementById(cid + '-play-btn');
+    if (!btn) return;
+    btn.textContent = playing ? '⏹ 停止' : '🔈 朗读';
+    btn.classList.toggle('se-playing', playing);
+    SE._updatePauseBtn();
+  },
+
+  _updatePauseBtn: function() {
+    if (!SE._cid) return;
+    var btn = document.getElementById(SE._cid + '-pause-btn');
+    if (!btn) return;
+    btn.textContent = SE._paused ? '▶' : '⏸';
+    btn.style.display = SE._playing ? 'inline-block' : 'none';
+  },
+
+  _updateRateBtns: function(cid) {
+    if (!cid) return;
+    [0.6, 1.0, 1.3].forEach(function(r) {
+      var btn = document.getElementById(cid + '-rate-' + r.toString().replace('.',''));
+      if (btn) btn.classList.toggle('se-rate-active', SE.rate === r);
+    });
+  },
+
+  // ---- DOM builders ----
+  buildWordSpans: function(text, containerId) {
+    var words = text.trim().split(/\s+/);
+    return '<span id="' + containerId + '-text" class="se-text-wrap" data-fulltext="' + text.replace(/"/g,'&quot;') + '">' +
+      words.map(function(w) {
+        return '<span class="se-word">' + w.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>';
+      }).join(' ') + '</span>';
+  },
+
+  buildPlayer: function(containerId) {
+    return '<div class="se-player" id="' + containerId + '-player">' +
+      '<button id="' + containerId + '-play-btn" class="se-play-btn" onclick="SpeechEngine._togglePlay(\'' + containerId + '\')">🔈 朗读</button>' +
+      '<button id="' + containerId + '-pause-btn" class="se-rate-btn" style="display:none;font-size:13px;padding:4px 10px" onclick="SpeechEngine.togglePause()">⏸</button>' +
+      '<button id="' + containerId + '-loop-btn" class="se-loop-btn se-rate-btn" title="循环" onclick="SpeechEngine.toggleLoop(\'' + containerId + '\')">🔁</button>' +
+      '<span class="se-rate-group">' +
+        '<button id="' + containerId + '-rate-06" class="se-rate-btn" onclick="SpeechEngine.setRate(0.6,\'' + containerId + '\')">慢</button>' +
+        '<button id="' + containerId + '-rate-10" class="se-rate-btn se-rate-active" onclick="SpeechEngine.setRate(1.0,\'' + containerId + '\')">正常</button>' +
+        '<button id="' + containerId + '-rate-13" class="se-rate-btn" onclick="SpeechEngine.setRate(1.3,\'' + containerId + '\')">快</button>' +
+      '</span>' +
+      '<div class="se-progress-wrap" id="' + containerId + '-prog">' +
+        '<div class="se-progress-fill" id="' + containerId + '-prog-fill"></div>' +
+        '<div class="se-progress-thumb" id="' + containerId + '-prog-thumb"' +
+        ' onmousedown="SpeechEngine._startDrag(event,\'' + containerId + '\')"' +
+        ' ontouchstart="SpeechEngine._startDrag(event,\'' + containerId + '\')"></div>' +
+      '</div>' +
+    '</div>';
+  },
+
+  _startDrag: function(e, containerId) {
+    e.preventDefault(); e.stopPropagation();
+    var bar = document.getElementById(containerId + '-prog');
+    if (!bar) return;
+
+    var wasPlaying = SE._playing && SE._cid === containerId;
+    if (wasPlaying) {
+      window.speechSynthesis.cancel();
+      if (SE._timerHandle) { clearInterval(SE._timerHandle); SE._timerHandle = null; }
+      SE._paused = true;
+    }
+
+    function getPct(clientX) {
+      var rect = bar.getBoundingClientRect();
+      return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    }
+
+    function move(ev) {
+      var cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+      var pct = getPct(cx);
+      var fill = document.getElementById(containerId + '-prog-fill');
+      var thumb = document.getElementById(containerId + '-prog-thumb');
+      if (fill) fill.style.width = Math.round(pct*100) + '%';
+      if (thumb) thumb.style.left = Math.round(pct*100) + '%';
+      var el = document.getElementById(containerId + '-text');
+      if (el) {
+        var ws = (el.dataset.fulltext || el.textContent).trim().split(/\s+/);
+        var wi = Math.min(Math.floor(pct * ws.length), ws.length - 1);
+        el.querySelectorAll('.se-word').forEach(function(s,i){ s.classList.toggle('se-word-active', i === wi); });
+      }
+    }
+
+    function up(ev) {
+      var cx = ev.changedTouches ? ev.changedTouches[0].clientX : ev.clientX;
+      var pct = getPct(cx);
+      SE._paused = false;
+      SE.seekTo(pct, containerId);
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+      document.removeEventListener('touchmove', move);
+      document.removeEventListener('touchend', up);
+    }
+
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+    document.addEventListener('touchmove', move, {passive:false});
+    document.addEventListener('touchend', up);
+  }
+};
+
+// Styles
+var style = document.createElement('style');
+style.textContent = [
+  '.se-word{display:inline;transition:background 0.15s;border-radius:3px;padding:0 1px}',
+  '.se-word-active{background:#ffe066;color:#1a1a2e;font-weight:700;box-shadow:0 1px 6px rgba(255,200,0,0.3);padding:0 2px;border-radius:4px}',
+  '.se-player{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding:8px 10px;background:rgba(0,0,0,0.04);border-radius:10px}',
+  '.se-play-btn{background:linear-gradient(135deg,#d63384,#ff8c42);color:#fff;border:none;border-radius:16px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}',
+  '.se-play-btn.se-playing{background:linear-gradient(135deg,#555,#333)}',
+  '.se-loop-btn{font-size:14px!important;padding:4px 9px!important;line-height:1}',
+  '.se-loop-active{background:linear-gradient(135deg,#22c55e,#16a34a)!important;color:#fff!important;box-shadow:0 0 8px rgba(34,197,94,0.5)!important}',
+  '.se-rate-group{display:flex;gap:3px;flex-shrink:0}',
+  '.se-rate-btn{background:rgba(0,0,0,0.07);border:none;border-radius:10px;padding:4px 8px;font-size:11px;font-weight:700;color:#555;cursor:pointer;flex-shrink:0}',
+  '.se-rate-btn.se-rate-active{background:linear-gradient(135deg,#d63384,#ff8c42);color:#fff}',
+  '.se-progress-wrap{flex:1;min-width:80px;height:8px;background:rgba(0,0,0,0.1);border-radius:8px;position:relative;touch-action:none}',
+  '.se-progress-fill{height:100%;background:linear-gradient(90deg,#d63384,#ff8c42);border-radius:8px;width:0%;pointer-events:none}',
+  '.se-progress-thumb{position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);width:18px;height:18px;background:#fff;border:2.5px solid #d63384;border-radius:50%;cursor:grab;box-shadow:0 1px 5px rgba(0,0,0,0.25)}',
+  '.se-progress-thumb:active{cursor:grabbing;transform:translate(-50%,-50%) scale(1.25)}',
+  '.se-text-wrap{line-height:2;display:inline}'
+].join('\n');
+document.head.appendChild(style);
+
+})();
+
+
+// ============================================================
+// localStorage helpers - at TOP for hoisting safety
+// ============================================================
+var loadState = function(key) {
+  try { return JSON.parse(localStorage.getItem('ling_talk_v1_' + key) || '{}'); } catch(e) { return {}; }
+};
+var saveState = function(key, val) {
+  try { localStorage.setItem('ling_talk_v1_' + key, JSON.stringify(val)); } catch(e) {}
+};
+
+// ============================================================
+// DATA - 300 phrases across 3 tabs
+// ============================================================
+var DATA = [
+  {tab:0,scene:'🌅 早晨问候',cn:'早上好，亲爱的！',en:'Good morning, my dear!'},
+  {tab:0,scene:'🌅 早晨问候',cn:'你昨晚睡得好吗？',en:'Did you sleep well last night?'},
+  {tab:0,scene:'🌅 早晨问候',cn:'再睡十分钟吧。',en:'Let me sleep for ten more minutes.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'该起床了，太阳晒屁股啦。',en:'Time to get up. The sun\'s already up.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'你想喝咖啡还是茶？',en:'Would you like coffee or tea?'},
+  {tab:0,scene:'🌅 早晨问候',cn:'早餐想吃什么？',en:'What would you like for breakfast?'},
+  {tab:0,scene:'🌅 早晨问候',cn:'今天心情怎么样？',en:'How are you feeling today?'},
+  {tab:0,scene:'🌅 早晨问候',cn:'今天穿这件怎么样？',en:'How does this outfit look today?'},
+  {tab:0,scene:'🌅 早晨问候',cn:'出门前记得带伞。',en:'Remember to take an umbrella before you leave.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'我帮你把包拿过来。',en:'I\'ll get your bag for you.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'路上小心，到家发消息。',en:'Take care on the road. Text me when you get home.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'今天天气预报说有雨。',en:'The weather forecast says it\'ll rain today.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'别忘了带手机充电器。',en:'Don\'t forget your phone charger.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'有个美好的一天！',en:'Have a wonderful day!'},
+  {tab:0,scene:'🌅 早晨问候',cn:'亲我一下再走。',en:'Give me a kiss before you go.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'昨晚你打呼噜了。',en:'You were snoring last night.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'我做了个奇怪的梦。',en:'I had a strange dream.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'今天一定要元气满满哦。',en:'Be full of energy today!'},
+  {tab:0,scene:'🌅 早晨问候',cn:'我先去洗漱了。',en:'I\'ll go wash up first.'},
+  {tab:0,scene:'🌅 早晨问候',cn:'冰箱里有酸奶和水果。',en:'There is yogurt and fruit in the fridge.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'今天的碗你来洗好吗？',en:'Could you wash the dishes today?'},
+  {tab:0,scene:'🏠 家务琐事',cn:'垃圾该倒了。',en:'The trash needs to be taken out.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'我来扫地，你来拖地。',en:'I\'ll sweep the floor, and you can mop it.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'洗衣机的衣服洗好了。',en:'The laundry is done.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'把衣服晾出去晒晒。',en:'Hang the clothes out to dry.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'家里好乱，该大扫除了。',en:'The house is a mess. It\'s time for a big cleanup.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'帮我递一下抹布。',en:'Pass me the cloth, please.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'床单该换了。',en:'The bedsheets need changing.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'快递放在门口了。',en:'The package was left at the door.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'空调滤网该清洗了。',en:'The air conditioner filter needs cleaning.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'植物该浇水了。',en:'The plants need watering.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'插座有点松，小心点。',en:'The outlet is a bit loose. Be careful.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'把沙发上的衣服收一收。',en:'Put away the clothes on the sofa.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'我们轮流做家务吧。',en:'Let\'s take turns doing housework.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'这周末搞个大扫除吧。',en:'Let\'s do a deep cleaning this weekend.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'洗碗液快用完了。',en:'The dish soap is running low.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'记得关灯省电。',en:'Remember to turn off the lights to save electricity.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'遥控器又找不到了。',en:'The remote control is missing again.'},
+  {tab:0,scene:'🏠 家务琐事',cn:'你把我的东西放哪了？',en:'Where did you put my stuff?'},
+  {tab:0,scene:'🏠 家务琐事',cn:'我们家里需要添个置物架。',en:'We need a new shelf at home.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'今晚我们出去吃吧。',en:'Let\'s eat out tonight.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'周末想去哪儿玩？',en:'Where do you want to go this weekend?'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'我们看个电影吧。',en:'Let\'s watch a movie together.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'今晚吃什么好呢？',en:'What should we have for dinner tonight?'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'你先去洗澡，我来做饭。',en:'You go take a shower first. I will cook.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'这道菜真好吃！',en:'This dish is really delicious!'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'辛苦你了，亲爱的。',en:'Thank you for your hard work, dear.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'你笑起来真好看。',en:'You look beautiful when you smile.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'我们拍张合照吧。',en:'Let\'s take a photo together.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'今天累不累？',en:'Are you tired today?'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'来，抱一下。',en:'Come here, give me a hug.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'我们视频通话吧。',en:'Let\'s have a video call.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'给爸妈打个电话吧。',en:'Let\'s call mom and dad.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'宝宝睡了吗？',en:'Is the baby asleep?'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'周末我们去看电影吧。',en:'Let\'s go to the movies this weekend.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'今晚早点休息吧。',en:'Let\'s go to bed early tonight.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'谢谢你一直陪着我。',en:'Thank you for always being with me.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'和你在一起每天都开心。',en:'Every day with you is a happy day.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'我们去散步消消食。',en:'Let\'s go for a walk after dinner.'},
+  {tab:0,scene:'👨‍👩‍👧 家庭时光',cn:'这个周末我们宅在家吧。',en:'Let\'s stay home this weekend.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'你平时喜欢做什么？',en:'What do you like to do in your free time?'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'我最近迷上了瑜伽。',en:'I\'ve been into yoga recently.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'跳舞让我很开心。',en:'Dancing makes me happy.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'这首歌真好听，单曲循环了。',en:'This song is so good. I have it on repeat.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'我们一起去健身吧。',en:'Let\'s go to the gym together.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'我在学做烘焙。',en:'I\'m learning how to bake.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'这部电视剧太上头了。',en:'This TV series is so addictive.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'周末我喜欢睡到自然醒。',en:'On weekends I like to sleep in.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'拍照是我的爱好。',en:'Photography is my hobby.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'我刚办了健身卡。',en:'I just got a gym membership.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'你会弹钢琴吗？',en:'Can you play the piano?'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'我最近在学画画。',en:'I\'ve been learning to paint recently.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'晚上追剧最放松了。',en:'Watching shows at night is so relaxing.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'你喜欢看什么类型的电影？',en:'What kind of movies do you like?'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'我不太会游泳。',en:'I\'m not very good at swimming.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'一起打个游戏吧。',en:'Let\'s play a video game together.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'种花种草很治愈。',en:'Gardening is very healing.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'我在追一个综艺。',en:'I\'m following a reality show.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'逛街是很解压的。',en:'Shopping is a great way to relax.'},
+  {tab:0,scene:'🕺 兴趣爱好',cn:'周末想去做个美甲。',en:'I want to get my nails done this weekend.'},
+  {tab:0,scene:'💤 晚安休息',cn:'今天辛苦了。',en:'You worked hard today.'},
+  {tab:0,scene:'💤 晚安休息',cn:'早点睡吧，别熬夜。',en:'Go to bed early. Stop staying up late.'},
+  {tab:0,scene:'💤 晚安休息',cn:'晚安，做个好梦。',en:'Good night. Sweet dreams.'},
+  {tab:0,scene:'💤 晚安休息',cn:'明天还要早起呢。',en:'We have to get up early tomorrow.'},
+  {tab:0,scene:'💤 晚安休息',cn:'我先睡了，困死了。',en:'I\'m going to bed first. I\'m so sleepy.'},
+  {tab:0,scene:'💤 晚安休息',cn:'手机放远一点，伤眼睛。',en:'Put your phone away. It hurts your eyes.'},
+  {tab:0,scene:'💤 晚安休息',cn:'今天过得好快啊。',en:'Today went by so fast.'},
+  {tab:0,scene:'💤 晚安休息',cn:'想你了，晚安。',en:'I miss you. Good night.'},
+  {tab:0,scene:'💤 晚安休息',cn:'被子盖好，别着凉。',en:'Tuck yourself in. Stop catching a cold.'},
+  {tab:0,scene:'💤 晚安休息',cn:'明天早上叫我起床。',en:'Wake me up tomorrow morning.'},
+  {tab:0,scene:'💤 晚安休息',cn:'我睡不着。',en:'I can\'t fall asleep.'},
+  {tab:0,scene:'💤 晚安休息',cn:'把灯关了吧。',en:'Please turn off the light.'},
+  {tab:0,scene:'💤 晚安休息',cn:'睡前别喝水了，会肿。',en:'Don\'t drink water before bed. You\'ll get puffy eyes.'},
+  {tab:0,scene:'💤 晚安休息',cn:'今晚月光真好。',en:'The moonlight is beautiful tonight.'},
+  {tab:0,scene:'💤 晚安休息',cn:'敷个面膜再睡。',en:'Put on a face mask before you sleep.'},
+  {tab:0,scene:'💤 晚安休息',cn:'我好困，眼睛都睁不开了。',en:'I\'m so sleepy I can barely keep my eyes open.'},
+  {tab:0,scene:'💤 晚安休息',cn:'明天见，爱你哦。',en:'See you tomorrow. Love you!'},
+  {tab:0,scene:'💤 晚安休息',cn:'抱着你睡才踏实。',en:'I sleep better when holding you.'},
+  {tab:0,scene:'💤 晚安休息',cn:'定个七点的闹钟。',en:'Set an alarm for seven.'},
+  {tab:0,scene:'💤 晚安休息',cn:'祝我们都有好梦。',en:'May we both have sweet dreams.'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'这个多少钱？',en:'How much is this?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'能便宜一点吗？',en:'Could you give me a discount?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'有别的颜色吗？',en:'Do you have this in another color?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'我能试穿一下吗？',en:'May I try it on?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'这有更小/大的尺码吗？',en:'Do you have a smaller or bigger size?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'我只是随便看看。',en:'I\'m just browsing, thanks.'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'太贵了，超出预算了。',en:'It\'s too expensive. Over my budget.'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'可以刷卡吗？',en:'Can I pay by card?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'刷这个码还是扫那个码？',en:'Should I scan this code or that one?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'质量看起来不错。',en:'The quality looks pretty good.'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'这个有货吗？',en:'Is this in stock?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'可以退货吗？',en:'Can I return this?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'给我小票好吗？',en:'Could I have the receipt?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'买二送一吗？',en:'Is it buy two get one free?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'这件很适合你！',en:'This one suits you perfectly!'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'我再考虑一下。',en:'Let me think about it.'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'打折季什么时候开始？',en:'When does the sale start?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'帮我包起来吧，我买了。',en:'Please wrap it up. I will take it.'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'一共多少钱？',en:'How much is it in total?'},
+  {tab:1,scene:'🛍️ 购物砍价',cn:'这个是最新款吗？',en:'Is this the latest model?'},
+  {tab:1,scene:'🚕 出行问路',cn:'请问地铁站怎么走？',en:'Excuse me, how do I get to the subway station?'},
+  {tab:1,scene:'🚕 出行问路',cn:'离这儿远吗？',en:'Is it far from here?'},
+  {tab:1,scene:'🚕 出行问路',cn:'走路要多久？',en:'How long does it take on foot?'},
+  {tab:1,scene:'🚕 出行问路',cn:'可以走过去吗？',en:'Can I walk there?'},
+  {tab:1,scene:'🚕 出行问路',cn:'最近的厕所在哪里？',en:'Where is the nearest restroom?'},
+  {tab:1,scene:'🚕 出行问路',cn:'我迷路了。',en:'I am lost.'},
+  {tab:1,scene:'🚕 出行问路',cn:'请在这里停一下。',en:'Please stop right here.'},
+  {tab:1,scene:'🚕 出行问路',cn:'师傅，去这个地址。',en:'Driver, this address please.'},
+  {tab:1,scene:'🚕 出行问路',cn:'大概要多长时间？',en:'About how long will it take?'},
+  {tab:1,scene:'🚕 出行问路',cn:'这趟车经过那个站吗？',en:'Does this bus stop there?'},
+  {tab:1,scene:'🚕 出行问路',cn:'在哪一站下车？',en:'Which stop should I get off at?'},
+  {tab:1,scene:'🚕 出行问路',cn:'请往前面一点。',en:'A little further ahead, please.'},
+  {tab:1,scene:'🚕 出行问路',cn:'怎么去机场最快？',en:'What\'s the fastest way to the airport?'},
+  {tab:1,scene:'🚕 出行问路',cn:'能帮我看下地图吗？',en:'Could you check the map for me?'},
+  {tab:1,scene:'🚕 出行问路',cn:'这里能停车吗？',en:'Can I park here?'},
+  {tab:1,scene:'🚕 出行问路',cn:'末班车几点？',en:'What time is the last train?'},
+  {tab:1,scene:'🚕 出行问路',cn:'我坐过站了。',en:'I missed my stop.'},
+  {tab:1,scene:'🚕 出行问路',cn:'请系好安全带。',en:'Please fasten your seatbelt.'},
+  {tab:1,scene:'🚕 出行问路',cn:'导航说前方堵车。',en:'The navigation says there is traffic ahead.'},
+  {tab:1,scene:'🚕 出行问路',cn:'我们到了吗？',en:'Are we there yet?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'请问有几位？',en:'How many people, please?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'我们想坐窗边的位置。',en:'We\'d like a table by the window.'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'可以看下菜单吗？',en:'Could I see the menu?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'有什么推荐的吗？',en:'What do you recommend?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'今天的特色菜是什么？',en:'What\'s today\'s special?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'我要这个，不要辣。',en:'I will have this one, not spicy please.'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'我对花生过敏。',en:'I\'m allergic to peanuts.'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'请给我一杯温水。',en:'A glass of warm water, please.'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'还要别的吗？就这些，谢谢。',en:'Anything else? That will be all, thanks.'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'这个菜能少放点盐吗？',en:'Could you make it less salty?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'帮忙打包，谢谢。',en:'Can I get this to go?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'服务员，买单。',en:'Waiter, the check please.'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'真好吃，大厨手艺太棒了。',en:'It was delicious. The chef is amazing.'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'这里可以手机支付吗？',en:'Do you take mobile payment here?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'我们拼桌可以吗？',en:'Is it okay to share a table?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'这道菜是素的吗？',en:'Is this dish vegetarian?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'等很久了，能催一下吗？',en:'We\'ve been waiting for a while. Could you hurry our order?'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'上错菜了。',en:'This is not what we ordered.'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'餐厅的氛围真好。',en:'The atmosphere here is really nice.'},
+  {tab:1,scene:'🍽️ 餐厅点餐',cn:'下次我们还来这家。',en:'We will come back to this place again.'},
+  {tab:1,scene:'🏥 看病买药',cn:'我不太舒服。',en:'I\'m not feeling well.'},
+  {tab:1,scene:'🏥 看病买药',cn:'我头疼得厉害。',en:'I have a bad headache.'},
+  {tab:1,scene:'🏥 看病买药',cn:'我有点发烧。',en:'I have a slight fever.'},
+  {tab:1,scene:'🏥 看病买药',cn:'我嗓子疼。',en:'I have a sore throat.'},
+  {tab:1,scene:'🏥 看病买药',cn:'我需要看医生。',en:'I need to see a doctor.'},
+  {tab:1,scene:'🏥 看病买药',cn:'要提前预约吗？',en:'Do I need an appointment?'},
+  {tab:1,scene:'🏥 看病买药',cn:'我这种情况严重吗？',en:'Is my condition serious?'},
+  {tab:1,scene:'🏥 看病买药',cn:'一天吃几次药？',en:'How many times a day should I take this medicine?'},
+  {tab:1,scene:'🏥 看病买药',cn:'这个药有副作用吗？',en:'Does this medicine have side effects?'},
+  {tab:1,scene:'🏥 看病买药',cn:'我对青霉素过敏。',en:'I\'m allergic to penicillin.'},
+  {tab:1,scene:'🏥 看病买药',cn:'多喝水多休息。',en:'Drink more water and get plenty of rest.'},
+  {tab:1,scene:'🏥 看病买药',cn:'我最近总是失眠。',en:'I\'ve been having trouble sleeping lately.'},
+  {tab:1,scene:'🏥 看病买药',cn:'这里有点疼。',en:'It hurts right here.'},
+  {tab:1,scene:'🏥 看病买药',cn:'我头晕。',en:'I feel dizzy.'},
+  {tab:1,scene:'🏥 看病买药',cn:'我感冒了，流鼻涕。',en:'I have a cold and a runny nose.'},
+  {tab:1,scene:'🏥 看病买药',cn:'哪里可以买到这个药？',en:'Where can I buy this medicine?'},
+  {tab:1,scene:'🏥 看病买药',cn:'需要忌口吗？',en:'Is there anything I should not eat?'},
+  {tab:1,scene:'🏥 看病买药',cn:'我要体检。',en:'I\'d like to have a health checkup.'},
+  {tab:1,scene:'🏥 看病买药',cn:'过两天再来看看。',en:'I will come back for a check in a few days.'},
+  {tab:1,scene:'🏥 看病买药',cn:'注意保暖，别再着凉了。',en:'Keep warm and do not catch a cold again.'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'帮我订一张去三亚的机票。',en:'Please book me a flight ticket to Sanya.'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'我想改签。',en:'I would like to change my flight.'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'行李托运在哪里？',en:'Where is the baggage check-in?'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'我的行李超重了吗？',en:'Is my luggage overweight?'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'请问登机口在哪？',en:'Excuse me, where is the boarding gate?'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'酒店几点退房？',en:'What time is checkout at the hotel?'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'可以延迟退房吗？',en:'Could I have a late checkout?'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'我们的房间能看到海吗？',en:'Does our room have an ocean view?'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'早餐是几点到几点？',en:'What time is breakfast served?'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'房间空调坏了。',en:'The air conditioner in our room is broken.'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'附近有什么景点推荐？',en:'Any scenic spots you recommend nearby?'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'帮我叫一辆出租车。',en:'Please call a taxi for me.'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'这个景点要门票吗？',en:'Does this attraction charge admission?'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'金卡是免预约的。',en:'The golden pass needs no reservation.'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'我们拍个旅行合照吧。',en:'Let us take a travel photo together.'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'防晒霜记得补涂。',en:'Remember to reapply your sunscreen.'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'提前两小时到机场。',en:'Arrive at the airport two hours early.'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'我晕车了。',en:'I feel carsick.'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'这次旅行太值得了！',en:'This trip was totally worth it!'},
+  {tab:1,scene:'✈️ 旅行出游',cn:'下次旅行想去哪儿？',en:'Where should we travel next time?'},
+  {tab:2,scene:'💬 日常办公',cn:'我发邮件给你确认一下。',en:'I will send you an email to confirm.'},
+  {tab:2,scene:'💬 日常办公',cn:'这个今天下班前要交。',en:'This is due by the end of today.'},
+  {tab:2,scene:'💬 日常办公',cn:'我跟进一下这件事。',en:'I will follow up on this.'},
+  {tab:2,scene:'💬 日常办公',cn:'收到，马上处理。',en:'Got it. I am on it.'},
+  {tab:2,scene:'💬 日常办公',cn:'我们拉个会对齐一下。',en:'Let us set up a meeting to align.'},
+  {tab:2,scene:'💬 日常办公',cn:'把文件放到共享文件夹里。',en:'Please put the file in the shared folder.'},
+  {tab:2,scene:'💬 日常办公',cn:'有什么问题随时找我。',en:'Feel free to reach out if you have questions.'},
+  {tab:2,scene:'💬 日常办公',cn:'我今天居家办公。',en:'I am working from home today.'},
+  {tab:2,scene:'💬 日常办公',cn:'下班了，明天见！',en:'I am off work. See you tomorrow!'},
+  {tab:2,scene:'💬 日常办公',cn:'打印机卡纸了。',en:'The printer is jammed.'},
+  {tab:2,scene:'💬 日常办公',cn:'WiFi密码是多少？',en:'What is the WiFi password?'},
+  {tab:2,scene:'💬 日常办公',cn:'帮我订个会议室。',en:'Please book a meeting room for me.'},
+  {tab:2,scene:'💬 日常办公',cn:'这个报销什么时候能批？',en:'When will my expense claim be approved?'},
+  {tab:2,scene:'💬 日常办公',cn:'我请假一天，家里有点事。',en:'I would like to take a day off for a family matter.'},
+  {tab:2,scene:'💬 日常办公',cn:'加班到现在才忙完。',en:'I just finished after working overtime.'},
+  {tab:2,scene:'💬 日常办公',cn:'记得打卡。',en:'Remember to clock in.'},
+  {tab:2,scene:'💬 日常办公',cn:'新同事下周入职。',en:'The new colleague starts next week.'},
+  {tab:2,scene:'💬 日常办公',cn:'这个流程走完要多久？',en:'How long does this process take?'},
+  {tab:2,scene:'💬 日常办公',cn:'我教你怎么用这个系统。',en:'I will show you how to use this system.'},
+  {tab:2,scene:'💬 日常办公',cn:'有问题咱们及时沟通。',en:'Let us communicate in time if there are issues.'},
+  {tab:2,scene:'📋 会议沟通',cn:'我们现在开会。',en:'Let us get the meeting started.'},
+  {tab:2,scene:'📋 会议沟通',cn:'大家能听到我说话吗？',en:'Can everyone hear me?'},
+  {tab:2,scene:'📋 会议沟通',cn:'请把摄像头打开。',en:'Please turn on your camera.'},
+  {tab:2,scene:'📋 会议沟通',cn:'抱歉，我刚才掉线了。',en:'Sorry, I just dropped off the call.'},
+  {tab:2,scene:'📋 会议沟通',cn:'你能听得清楚吗？',en:'Can you hear me clearly?'},
+  {tab:2,scene:'📋 会议沟通',cn:'请把屏幕共享打开。',en:'Please share your screen.'},
+  {tab:2,scene:'📋 会议沟通',cn:'我们来过一下今天的议程。',en:'Let us go through today is agenda.'},
+  {tab:2,scene:'📋 会议沟通',cn:'我只是补充一点。',en:'I just want to add one point.'},
+  {tab:2,scene:'📋 会议沟通',cn:'这个问题我们线下再聊。',en:'Let us take this question offline.'},
+  {tab:2,scene:'📋 会议沟通',cn:'时间差不多了，我们收尾吧。',en:'We are running out of time. Let us wrap up.'},
+  {tab:2,scene:'📋 会议沟通',cn:'谁来做个会议纪要？',en:'Who will take the meeting minutes?'},
+  {tab:2,scene:'📋 会议沟通',cn:'我把结论总结一下。',en:'Let me summarize the conclusions.'},
+  {tab:2,scene:'📋 会议沟通',cn:'下周一同一时间继续。',en:'We will continue next Monday at the same time.'},
+  {tab:2,scene:'📋 会议沟通',cn:'你的想法我明白了。',en:'I see your point.'},
+  {tab:2,scene:'📋 会议沟通',cn:'能再说一遍吗，刚才没听清。',en:'Could you repeat that? I did not catch it.'},
+  {tab:2,scene:'📋 会议沟通',cn:'这里我持有不同意见。',en:'I hold a different opinion here.'},
+  {tab:2,scene:'📋 会议沟通',cn:'关于预算我们再确认一下。',en:'Let us double-check the budget.'},
+  {tab:2,scene:'📋 会议沟通',cn:'很荣幸主持今天的会。',en:'It is my honor to chair today is meeting.'},
+  {tab:2,scene:'📋 会议沟通',cn:'感谢大家的时间。',en:'Thank you all for your time.'},
+  {tab:2,scene:'📋 会议沟通',cn:'会后我把材料发群里。',en:'I will share the slides in the group after the meeting.'},
+  {tab:2,scene:'📧 邮件消息',cn:'附件是我的简历，请查收。',en:'Please find my resume attached.'},
+  {tab:2,scene:'📧 邮件消息',cn:'期待你的回复。',en:'I look forward to your reply.'},
+  {tab:2,scene:'📧 邮件消息',cn:'如有疑问，请随时联系我。',en:'If you have any questions, please contact me anytime.'},
+  {tab:2,scene:'📧 邮件消息',cn:'抱歉回复晚了。',en:'Sorry for the late reply.'},
+  {tab:2,scene:'📧 邮件消息',cn:'邮件发错人了，忽略 please。',en:'I sent that email by mistake. Please ignore it.'},
+  {tab:2,scene:'📧 邮件消息',cn:'我把你加进邮件抄送了。',en:'I added you to the CC list.'},
+  {tab:2,scene:'📧 邮件消息',cn:'这个需要老板批准。',en:'This needs the manager is approval.'},
+  {tab:2,scene:'📧 邮件消息',cn:'我把要点放在正文里了。',en:'I put the key points in the email body.'},
+  {tab:2,scene:'📧 邮件消息',cn:'截止日期是下周五。',en:'The deadline is next Friday.'},
+  {tab:2,scene:'📧 邮件消息',cn:'麻烦确认一下收到。',en:'Please confirm you have received it.'},
+  {tab:2,scene:'📧 邮件消息',cn:'已收到，谢谢！',en:'Well received, thank you!'},
+  {tab:2,scene:'📧 邮件消息',cn:'我会及时更新进度。',en:'I will keep you updated on the progress.'},
+  {tab:2,scene:'📧 邮件消息',cn:'这封邮件我抄送了整个团队。',en:'I CCed the whole team on this email.'},
+  {tab:2,scene:'📧 邮件消息',cn:'请查收重发的文件。',en:'Please check the resent file.'},
+  {tab:2,scene:'📧 邮件消息',cn:'临时改期，见谅。',en:'Sorry for the last-minute change of schedule.'},
+  {tab:2,scene:'📧 邮件消息',cn:'方便的时候回个电话。',en:'Please call me back at your convenience.'},
+  {tab:2,scene:'📧 邮件消息',cn:'感谢你的耐心等待。',en:'Thank you for your patience.'},
+  {tab:2,scene:'📧 邮件消息',cn:'我已把需求文档更新。',en:'I have updated the requirement document.'},
+  {tab:2,scene:'📧 邮件消息',cn:'望批准，谢谢！',en:'Your approval would be appreciated. Thank you!'},
+  {tab:2,scene:'📧 邮件消息',cn:'此邮件及其附件保密。',en:'This email and its attachments are confidential.'},
+  {tab:2,scene:'🚀 项目推进',cn:'项目按计划进行中。',en:'The project is on track.'},
+  {tab:2,scene:'🚀 项目推进',cn:'我们的进度落后了。',en:'We are behind schedule.'},
+  {tab:2,scene:'🚀 项目推进',cn:'卡在哪里了？',en:'Where are we stuck?'},
+  {tab:2,scene:'🚀 项目推进',cn:'我需要更多资源支持。',en:'I need more resources to support this.'},
+  {tab:2,scene:'🚀 项目推进',cn:'风险点要先识别出来。',en:'We should identify the risks first.'},
+  {tab:2,scene:'🚀 项目推进',cn:'第一期下周上线。',en:'The first phase will launch next week.'},
+  {tab:2,scene:'🚀 项目推进',cn:'客户提了新的需求。',en:'The client raised a new requirement.'},
+  {tab:2,scene:'🚀 项目推进',cn:'这个功能来不及做了。',en:'We cannot make this feature in time.'},
+  {tab:2,scene:'🚀 项目推进',cn:'我们延期一周，可以吗？',en:'Can we postpone it by one week?'},
+  {tab:2,scene:'🚀 项目推进',cn:'先做最重要的部分。',en:'Let us prioritize the most important part.'},
+  {tab:2,scene:'🚀 项目推进',cn:'质量不能妥协。',en:'We cannot compromise on quality.'},
+  {tab:2,scene:'🚀 项目推进',cn:'测试还没通过。',en:'The testing has not passed yet.'},
+  {tab:2,scene:'🚀 项目推进',cn:'今天必须发版。',en:'We must release today.'},
+  {tab:2,scene:'🚀 项目推进',cn:'出了个线上故障。',en:'There is a production issue.'},
+  {tab:2,scene:'🚀 项目推进',cn:'半小时内修复。',en:'It will be fixed within half an hour.'},
+  {tab:2,scene:'🚀 项目推进',cn:'复盘会定在明天。',en:'The review meeting is set for tomorrow.'},
+  {tab:2,scene:'🚀 项目推进',cn:'这次上线很成功。',en:'This launch was a great success.'},
+  {tab:2,scene:'🚀 项目推进',cn:'指标超额完成！',en:'We exceeded the targets!'},
+  {tab:2,scene:'🚀 项目推进',cn:'下一阶段计划我先发出来。',en:'I will send out the plan for the next phase first.'},
+  {tab:2,scene:'🚀 项目推进',cn:'大家辛苦了，继续加油！',en:'Great work, everyone. Keep it up!'},
+  {tab:2,scene:'🤝 客户沟通',cn:'很高兴认识您。',en:'Nice to meet you.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'感谢您抽时间过来。',en:'Thank you for taking the time to come.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'我先介绍下我们公司。',en:'Let me introduce our company first.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'您的需求我们了解了。',en:'We understand your needs well.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'我们提供定制化方案。',en:'We provide customized solutions.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'这是我们成功的案例。',en:'Here are our success stories.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'价格方面可以商量。',en:'The price is negotiable.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'我们保证交付质量。',en:'We guarantee the quality of delivery.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'有问题我们随时响应。',en:'We will respond to any issues right away.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'接下来我们会出一份方案。',en:'We will prepare a proposal next.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'合同我们法务先审一下。',en:'Our legal team will review the contract first.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'期待我们的合作。',en:'I look forward to our cooperation.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'合作愉快！',en:'It is a pleasure doing business with you.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'我会保持联系。',en:'I will keep in touch.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'有什么变化我们及时同步。',en:'We will keep you posted on any changes.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'下季度我们扩大合作范围。',en:'We will expand our cooperation next quarter.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'欢迎随时来我们公司参观。',en:'You are welcome to visit our company anytime.'},
+  {tab:2,scene:'🤝 客户沟通',cn:'祝我们合作圆满成功！',en:'Here is to a successful partnership!'},
+  {tab:2,scene:'🤝 客户沟通',cn:'这单成交太开心了！',en:'I am so happy we closed this deal!'},
+  {tab:2,scene:'🤝 客户沟通',cn:'期待下次再见！',en:'Looking forward to seeing you again!'},
+];
+
+
+
+// ============================================================
+// State
+// ============================================================
+var currentTab = 0;
+var listenMode = false;
+var starOnly = false;
+var sceneFilters = {0: '', 1: '', 2: ''};
+var tagStates = loadState('tags');  // {id: 'star'|'done'|''}
+var deletedIds = loadState('deleted');  // {id: true}
+
+function getCardId(item, index) {
+  return 't' + item.tab + '_' + index;
+}
+
+// ============================================================
+// Render
+// ============================================================
+function getTabData(tab) {
+  return DATA.filter(function(d, i) {
+    return d.tab === tab && !deletedIds[getCardId(d, DATA.indexOf(d))];
+  });
+}
+
+function getScenes(tab) {
+  var scenes = [];
+  var seen = {};
+  DATA.forEach(function(d) {
+    if (d.tab === tab && !seen[d.scene]) {
+      seen[d.scene] = true;
+      scenes.push(d.scene);
+    }
+  });
+  return scenes;
+}
+
+function renderSceneFilter(tab) {
+  var el = document.getElementById('scene-filter-' + tab);
+  if (!el) return;
+  var scenes = getScenes(tab);
+  var html = '<button class="scene-btn' + (sceneFilters[tab] === '' ? ' active' : '') + '" onclick="setScene(' + tab + ', \'\')">全部</button>';
+  scenes.forEach(function(s) {
+    html += '<button class="scene-btn' + (sceneFilters[tab] === s ? ' active' : '') + '" onclick="setScene(' + tab + ', \'' + s.replace(/'/g, "\\'") + '\')">' + s + '</button>';
+  });
+  el.innerHTML = html;
+}
+
+function setScene(tab, scene) {
+  sceneFilters[tab] = scene;
+  renderSceneFilter(tab);
+  filterCards(tab);
+}
+
+function filterCards(tab) {
+  var query = (document.getElementById('search-' + tab) || {value:''}).value.toLowerCase();
+  var scene = sceneFilters[tab] || '';
+  var grid = document.getElementById('grid-' + tab);
+  var empty = document.getElementById('empty-' + tab);
+  if (!grid) return;
+  var cards = grid.querySelectorAll('.card-wrap');
+  var visible = 0;
+  cards.forEach(function(wrap) {
+    var cn = (wrap.dataset.cn || '').toLowerCase();
+    var en = (wrap.dataset.en || '').toLowerCase();
+    var sc = wrap.dataset.scene || '';
+    var id = wrap.dataset.id;
+    var tag = tagStates[id] || '';
+    var matchQuery = !query || cn.includes(query) || en.includes(query);
+    var matchScene = !scene || sc === scene;
+    var matchStar = !starOnly || tag === 'star';
+    if (matchQuery && matchScene && matchStar) {
+      wrap.style.display = '';
+      visible++;
+    } else {
+      wrap.style.display = 'none';
+    }
+  });
+  if (empty) empty.style.display = visible === 0 ? '' : 'none';
+  updateDash(tab);
+}
+
+function renderCards(tab) {
+  var grid = document.getElementById('grid-' + tab);
+  if (!grid) return;
+  var html = '';
+  DATA.forEach(function(d, i) {
+    if (d.tab !== tab) return;
+    var id = getCardId(d, i);
+    if (deletedIds[id]) return;
+    var tag = tagStates[id] || '';
+    html += renderCard(d, i, id, tag);
+  });
+  grid.innerHTML = html;
+  renderSceneFilter(tab);
+  filterCards(tab);
+  updateDash(tab);
+}
+
+function renderCard(d, i, id, tag) {
+  var starClass = tag === 'star' ? ' tagged-star' : '';
+  var doneClass = tag === 'done' ? ' tagged-done' : '';
+  var cid = 'se-card-' + id;
+  var wordSpans = SpeechEngine.buildWordSpans(d.en, cid);
+  var player = SpeechEngine.buildPlayer(cid, d.en);
+  return '<div class="card-wrap" data-id="' + id + '" data-cn="' + escHtml(d.cn) + '" data-en="' + escHtml(d.en) + '" data-scene="' + escHtml(d.scene) + '">' +
+    '<div class="flip-card" id="card-' + id + '" onclick="flipCard(\'' + id + '\')">' +
+      '<div class="flip-inner">' +
+        '<div class="flip-front">' +
+          '<div class="card-actions">' +
+            '<button class="card-action-btn' + starClass + '" onclick="tagCard(event,\'' + id + '\',\'star\')" title="重要">⭐</button>' +
+            '<button class="card-action-btn' + doneClass + '" onclick="tagCard(event,\'' + id + '\',\'done\')" title="掌握">✅</button>' +
+            '<button class="card-action-btn" onclick="deleteCard(event,\'' + id + '\')" title="删除">🗑</button>' +
+          '</div>' +
+          '<div class="card-cn">' + escHtml(d.cn) + '</div>' +
+          '<div class="card-scene-tag">' + escHtml(d.scene) + '</div>' +
+        '</div>' +
+        '<div class="flip-back" onclick="event.stopPropagation()">' +
+          '<div class="card-actions">' +
+            '<button class="card-action-btn' + starClass + '" onclick="tagCard(event,\'' + id + '\',\'star\')" title="重要">⭐</button>' +
+            '<button class="card-action-btn' + doneClass + '" onclick="tagCard(event,\'' + id + '\',\'done\')" title="掌握">✅</button>' +
+          '</div>' +
+          '<div class="card-en">' + wordSpans + '</div>' +
+          player +
+          '<div class="card-hint" style="margin-top:8px">点击翻回</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function updateDash(tab) {
+  var items = DATA.filter(function(d, i) { return d.tab === tab && !deletedIds[getCardId(d, i)]; });
+  var total = items.length;
+  var done = items.filter(function(d, i) {
+    var idx = DATA.indexOf(d);
+    return tagStates[getCardId(d, idx)] === 'done';
+  }).length;
+  var star = items.filter(function(d, i) {
+    var idx = DATA.indexOf(d);
+    return tagStates[getCardId(d, idx)] === 'star';
+  }).length;
+  var pct = total > 0 ? Math.round(done / total * 100) : 0;
+  var tEl = document.getElementById('dash-total-' + tab);
+  var dEl = document.getElementById('dash-done-' + tab);
+  var sEl = document.getElementById('dash-star-' + tab);
+  var bEl = document.getElementById('dash-bar-' + tab);
+  if (tEl) tEl.textContent = total;
+  if (dEl) dEl.textContent = done;
+  if (sEl) sEl.textContent = star;
+  if (bEl) bEl.style.width = pct + '%';
+}
+
+
+// ============================================================
+// Actions
+// ============================================================
+function flipCard(id) {
+  var el = document.getElementById('card-' + id);
+  if (el) el.classList.toggle('flipped');
+}
+
+function tagCard(e, id, type) {
+  e.stopPropagation();
+  var cur = tagStates[id] || '';
+  var newTag = (cur === type) ? '' : type;
+  tagStates[id] = newTag;
+  saveState('tags', tagStates);
+  // Update all matching cards (front and back)
+  var allWraps = document.querySelectorAll('[data-id="' + id + '"]');
+  allWraps.forEach(function(wrap) {
+    var starBtns = wrap.querySelectorAll('.card-action-btn');
+    starBtns.forEach(function(btn) {
+      btn.classList.remove('tagged-star', 'tagged-done');
+    });
+    if (newTag === 'star') {
+      wrap.querySelectorAll('.card-action-btn:first-child').forEach(function(b) { b.classList.add('tagged-star'); });
+    } else if (newTag === 'done') {
+      wrap.querySelectorAll('.card-action-btn:nth-child(2)').forEach(function(b) { b.classList.add('tagged-done'); });
+    }
+  });
+  updateDash(currentTab);
+  if (newTag === 'done') showToast('✅ 已标记为掌握');
+  else if (newTag === 'star') showToast('⭐ 已标记为重要');
+  else showToast('标记已取消');
+}
+
+function deleteCard(e, id) {
+  e.stopPropagation();
+  deletedIds[id] = true;
+  saveState('deleted', deletedIds);
+  var wrap = document.querySelector('[data-id="' + id + '"]');
+  if (wrap) wrap.remove();
+  updateDash(currentTab);
+  showToast('🗑 已删除');
+}
+
+// speakText removed — using SpeechEngine directly
+
+// speakTopic removed — using SpeechEngine directly
+
+function switchTab(idx) {
+  currentTab = idx;
+  document.querySelectorAll('.tab-btn').forEach(function(b, i) {
+    b.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.tab-panel').forEach(function(p, i) {
+    p.classList.toggle('active', i === idx);
+  });
+  if (idx < 3) filterCards(idx);
+}
+
+function toggleListenMode() {
+  listenMode = !listenMode;
+  document.body.classList.toggle('listen-mode', listenMode);
+  var btn = document.getElementById('btnListen');
+  if (btn) btn.classList.toggle('active', listenMode);
+  showToast(listenMode ? '👂 听力模式已开启' : '👁 听力模式已关闭');
+}
+
+function toggleStarFilter() {
+  starOnly = !starOnly;
+  var btn = document.getElementById('btnStarOnly');
+  if (btn) btn.classList.toggle('active', starOnly);
+  for (var t = 0; t < 3; t++) filterCards(t);
+  showToast(starOnly ? '⭐ 只显示重要词句' : '全部词句');
+}
+
+// ============================================================
+// Toast
+// ============================================================
+var toastTimer = null;
+function showToast(msg) {
+  var el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2000);
+}
+
+// ============================================================
+// Utils
+// ============================================================
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function escJs(s) {
+  return (s || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"');
+}
+
+// ============================================================
+// Init
+// ============================================================
+renderCards(0);
+renderCards(1);
+renderCards(2);
+
+// PWA service worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
