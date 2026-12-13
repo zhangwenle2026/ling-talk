@@ -1,0 +1,24 @@
+{
+  "name": "Ling Talk · 口语练习",
+  "short_name": "Ling Talk",
+  "description": "玲玲专属英语口语练习",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#d63384",
+  "theme_color": "#d63384",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
