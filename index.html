@@ -71,13 +71,33 @@ body{
   border:1.5px solid rgba(255,255,255,0.35);
   color:white;
   border-radius:20px;
-  padding:6px 12px;
-  font-size:12px;font-weight:700;
+  padding:6px 9px;
+  font-size:11.5px;font-weight:700;
+  white-space:nowrap;
   cursor:pointer;
   transition:all 0.2s;
   backdrop-filter:blur(4px);
 }
 .btn-icon:hover{background:rgba(255,255,255,0.35);transform:translateY(-1px)}
+
+/* ---- 音色选择弹层 ---- */
+.voice-modal{position:fixed;inset:0;background:rgba(30,10,25,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.25s}
+.voice-modal-card{background:white;border-radius:20px;padding:18px;max-width:420px;width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(214,51,132,0.35)}
+.voice-modal-title{font-size:17px;font-weight:800;color:#833955;padding:4px 4px 10px}
+.voice-modal-title span{display:block;font-size:11.5px;font-weight:500;color:#9b7a85;margin-top:3px}
+.voice-list{overflow-y:auto;flex:1;min-height:0;margin:4px 0}
+.voice-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:2px solid #f5e0e8;margin:5px 4px;cursor:pointer;transition:all 0.15s}
+.voice-item:hover{border-color:#e8a7c0}
+.voice-item.active{border-color:#d63384;background:#fdf0f5}
+.voice-item .vi-play{flex:0 0 34px;height:34px;border-radius:50%;background:#d63384;color:white;display:flex;align-items:center;justify-content:center;font-size:13px;border:none;cursor:pointer}
+.voice-item .vi-play:hover{background:#c02a72}
+.voice-item .vi-info{flex:1;min-width:0}
+.voice-item .vi-name{font-size:14px;font-weight:700;color:#5c3346;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice-item .vi-meta{font-size:11px;color:#b08a99}
+.voice-item .vi-check{flex:0 0 auto;font-size:16px}
+.voice-modal-note{font-size:11.5px;color:#a07d8c;padding:8px 6px;border-top:1px solid #f7e8ee;margin-top:4px}
+.voice-close{margin-top:10px;background:#d63384;color:white;border:none;border-radius:14px;padding:10px;font-weight:700;font-size:14px;cursor:pointer}
+.voice-close:hover{background:#c02a72}
 .btn-icon.active{
   background:white;
   color:var(--primary);
@@ -327,6 +347,7 @@ body.listen-mode .flip-card.flipped .card-en{filter:none}
   <div class="header-top">
     <div class="app-title">🌸 Ling Talk <span> · 玲玲专属</span></div>
     <div class="header-actions">
+      <button class="btn-icon" id="btnVoice" onclick="openVoicePicker()">🗣️ 音色</button>
       <button class="btn-icon" id="btnListen" onclick="toggleListenMode()">👂 听力</button>
       <button class="btn-icon" id="btnStarOnly" onclick="toggleStarFilter()">⭐ 重要</button>
     </div>
@@ -378,6 +399,15 @@ body.listen-mode .flip-card.flipped .card-en{filter:none}
 
 <div class="toast" id="toast"></div>
 
+<div class="voice-modal" id="voiceModal" style="display:none">
+  <div class="voice-modal-card">
+    <div class="voice-modal-title">🗣️ 朗读音色 <span>选一个好听的（优先选带 Natural / Online 的）</span></div>
+    <div id="voiceList" class="voice-list"></div>
+    <div class="voice-modal-note">试听：点左侧圆形按钮。选定后自动保存，以后自动用这个声音。</div>
+    <button class="voice-close" onclick="closeVoicePicker()">关闭</button>
+  </div>
+</div>
+
 <script>
 // SPEECH ENGINE v3.2
 // ============================================================
@@ -406,6 +436,9 @@ var SE = window.SpeechEngine = {
     if (!window.speechSynthesis) return;
     var load = function() {
       SE._voices = window.speechSynthesis.getVoices() || [];
+      if (typeof renderVoiceList === 'function' && document.getElementById('voiceModal') && document.getElementById('voiceModal').style.display !== 'none') {
+        renderVoiceList();
+      }
     };
     load();
     if (window.speechSynthesis.onvoiceschanged !== undefined) {
@@ -413,15 +446,34 @@ var SE = window.SpeechEngine = {
     }
   },
 
+  // 用户手动选的音色（voiceURI 存 localStorage）
+  getSavedVoiceURI: function() {
+    var s = loadState('voice');
+    return s && s.uri ? s.uri : null;
+  },
+  saveVoiceURI: function(uri) {
+    saveState('voice', { uri: uri });
+  },
+
   pickVoice: function() {
+    // 1) 用户手动选的音色优先
+    var saved = SE.getSavedVoiceURI();
+    if (saved) {
+      var vs0 = SE._voices.length ? SE._voices : (window.speechSynthesis ? window.speechSynthesis.getVoices() || [] : []);
+      for (var i = 0; i < vs0.length; i++) {
+        if (vs0[i].voiceURI === saved) return vs0[i];
+      }
+    }
     var vs = SE._voices;
     if (!vs.length && window.speechSynthesis) {
       vs = window.speechSynthesis.getVoices() || [];
     }
-    if (!vs.length) return null;
-    // 优先 en-US，共次任意 English
-    var pick = vs.filter(function(v) { return (v.lang || '').toLowerCase() === 'en-us'; })[0];
-    if (!pick) pick = vs.filter(function(v) { return /^en[-_]/i.test(v.lang || '') || (v.lang || '').toLowerCase() === 'en'; })[0];
+    // 2) 自动挑：优先带 natural/online/neural/premium 字样的 en-US，其次任意 en-US，再任意英文
+    var isEn = function(v) { return /^en[-_]/i.test(v.lang || '') || (v.lang || '').toLowerCase() === 'en'; };
+    var isGood = function(v) { return /natural|online|neural|premium|enhanced/i.test(v.name || '') && isEn(v); };
+    var pick = vs.filter(isGood)[0]
+          || vs.filter(function(v){ return (v.lang || '').toLowerCase() === 'en-us'; })[0]
+          || vs.filter(isEn)[0];
     return pick || null;
   },
 
@@ -782,6 +834,63 @@ document.head.appendChild(style);
 
 })();
 
+
+// ============================================================
+// 音色选择器
+// ============================================================
+function openVoicePicker() {
+  var m = document.getElementById('voiceModal');
+  m.style.display = 'flex';
+  renderVoiceList();
+}
+function closeVoicePicker() {
+  var m = document.getElementById('voiceModal');
+  m.style.display = 'none';
+  // 停掉试听声
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+}
+function renderVoiceList() {
+  var list = document.getElementById('voiceList');
+  if (!list) return;
+  if (!window.speechSynthesis) { list.innerHTML = '<div style="padding:20px;text-align:center;color:#999">此浏览器不支持语音朗读</div>'; return; }
+  var voices = window.speechSynthesis.getVoices() || [];
+  var saved = SpeechEngine.getSavedVoiceURI();
+  // 只列英文语音；没有英文时全部列出
+  var ens = voices.filter(function(v){ return /^en[-_]/i.test(v.lang||'') || (v.lang||'').toLowerCase()==='en'; });
+  var show = ens.length ? ens : voices;
+  if (!show.length) {
+    list.innerHTML = '<div style="padding:20px;text-align:center;color:#999">语音列表加载中…再打开一次试试</div>';
+    return;
+  }
+  var htmlStr = '';
+  show.forEach(function(v, i) {
+    var isSel = (v.voiceURI === saved) || (!saved && v.voiceURI === (SpeechEngine.pickVoice()||{}).voiceURI);
+    htmlStr += '<div class="voice-item' + (isSel?' active':'') + '" onclick="chooseVoice(' + i + ')" data-idx="' + i + '">' +
+      '<button class="vi-play" onclick="previewVoice(event, ' + i + ')">▶</button>' +
+      '<div class="vi-info"><div class="vi-name">' + (v.name || v.voiceURI) + '</div>' +
+      '<div class="vi-meta">' + (v.lang || '') + (v.localService===false ? ' · Online' : '') + '</div></div>' +
+      '<div class="vi-check">' + (isSel ? '✅' : '') + '</div></div>';
+  });
+  list.innerHTML = htmlStr;
+  window.__voicePickerList = show;
+}
+function previewVoice(e, i) {
+  e.stopPropagation();
+  var v = window.__voicePickerList[i];
+  if (!v || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance('Hello! This is how I sound. Nice to meet you.');
+  u.voice = v; u.lang = v.lang || 'en-US'; u.rate = 1;
+  window.speechSynthesis.speak(u);
+}
+function chooseVoice(i) {
+  var v = window.__voicePickerList[i];
+  if (!v) return;
+  SpeechEngine.saveVoiceURI(v.voiceURI);
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  renderVoiceList();
+  showToast('已选音色：' + (v.name || v.voiceURI));
+}
 
 // ============================================================
 // localStorage helpers - at TOP for hoisting safety
