@@ -1,5 +1,5 @@
 // Ling Talk Service Worker — 网络优先 + 版本化缓存
-var CACHE = 'ling-talk-v1.1-20261213c';
+var CACHE = 'ling-talk-v1.2-20261213';
 var ASSETS = [
   './',
   './index.html'
