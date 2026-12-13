@@ -399,6 +399,31 @@ var SE = window.SpeechEngine = {
   _pausedAtIdx: 0,
   _utt: null,
   _timerHandle: null,
+  _voices: [],
+
+  // ---- 英文语音选择（修复中文系统下用中文音读英文的问题）----
+  initVoices: function() {
+    if (!window.speechSynthesis) return;
+    var load = function() {
+      SE._voices = window.speechSynthesis.getVoices() || [];
+    };
+    load();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = load;
+    }
+  },
+
+  pickVoice: function() {
+    var vs = SE._voices;
+    if (!vs.length && window.speechSynthesis) {
+      vs = window.speechSynthesis.getVoices() || [];
+    }
+    if (!vs.length) return null;
+    // 优先 en-US，共次任意 English
+    var pick = vs.filter(function(v) { return (v.lang || '').toLowerCase() === 'en-us'; })[0];
+    if (!pick) pick = vs.filter(function(v) { return /^en[-_]/i.test(v.lang || '') || (v.lang || '').toLowerCase() === 'en'; })[0];
+    return pick || null;
+  },
 
   speak: function(containerId, startWordIdx) {
     SE.stop();
@@ -432,6 +457,11 @@ var SE = window.SpeechEngine = {
     var utt = new SpeechSynthesisUtterance(textToSpeak);
     utt.lang = 'en-US';
     utt.rate = SE.rate;
+    var voice = SE.pickVoice();
+    if (voice) {
+      utt.voice = voice;
+      if (voice.lang) utt.lang = voice.lang;
+    }
     SE._utt = utt;
     SE._wordIdx = fromIdx;
 
@@ -483,6 +513,13 @@ var SE = window.SpeechEngine = {
     utt.onerror = function(e) {
       if (SE._timerHandle) { clearInterval(SE._timerHandle); SE._timerHandle = null; }
       if (e.error === 'canceled' || e.error === 'interrupted') return;
+      // Chrome 移动端 bug：语音列表未就绪时 speak 会静默失败，延迟重试一次
+      if (e.error === 'synthesis-failed' || !SE._voices.length) {
+        setTimeout(function() {
+          if (SE._playing && !SE._paused) { SE.initVoices(); SE._speakFrom(SE._wordIdx); }
+        }, 400);
+        return;
+      }
       if (!SE._playing || SE._paused) return;
       SE._onFinish();
     };
@@ -1179,7 +1216,7 @@ function renderCard(d, i, id, tag) {
           '<div class="card-cn">' + escHtml(d.cn) + '</div>' +
           '<div class="card-scene-tag">' + escHtml(d.scene) + '</div>' +
         '</div>' +
-        '<div class="flip-back" onclick="event.stopPropagation()">' +
+        '<div class="flip-back" onclick="backClick(event,\'' + id + '\')">' +
           '<div class="card-actions">' +
             '<button class="card-action-btn' + starClass + '" onclick="tagCard(event,\'' + id + '\',\'star\')" title="重要">⭐</button>' +
             '<button class="card-action-btn' + doneClass + '" onclick="tagCard(event,\'' + id + '\',\'done\')" title="掌握">✅</button>' +
@@ -1222,6 +1259,13 @@ function updateDash(tab) {
 function flipCard(id) {
   var el = document.getElementById('card-' + id);
   if (el) el.classList.toggle('flipped');
+}
+
+// 背面点击：点按钮/朗读器不翻，其余区域翻回正面
+function backClick(e, id) {
+  e.stopPropagation();
+  if (e.target.closest('.card-action-btn') || e.target.closest('.se-player')) return;
+  flipCard(id);
 }
 
 function tagCard(e, id, type) {
@@ -1316,6 +1360,7 @@ function escJs(s) {
 // ============================================================
 // Init
 // ============================================================
+SE.initVoices();
 renderCards(0);
 renderCards(1);
 renderCards(2);
